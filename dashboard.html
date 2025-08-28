@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Max Fin SAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+        .header { background: #2c3e50; color: white; padding: 1rem; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 600; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 5px; text-decoration: none; color: white; }
+        .btn-secondary { background: #95a5a6; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .card { background: white; border-radius: 10px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card h3 { color: #2c3e50; margin-bottom: 1rem; }
+        .btn-primary { background: #3498db; color: white; padding: 1rem 2rem; border-radius: 5px; text-decoration: none; display: inline-block; margin-top: 1rem; }
+        .btn-primary:hover { background: #2980b9; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">Max Fin SAS - Dashboard</div>
+            <div>
+                <span>Bienvenido, {{ session.nombre_completo }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1>Panel de Control</h1>
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3><i class="fas fa-calculator"></i> Calculadora TRM</h3>
+                <p>Análisis técnico avanzado con RSI, Bandas de Bollinger y medias móviles para el USD/COP.</p>
+                <a href="{{ url_for('calculadora') }}" class="btn-primary">
+                    <i class="fas fa-chart-line"></i> Abrir Calculadora
+                </a>
+            </div>
+            
+            <div class="card">
+                <h3><i class="fas fa-user"></i> Mi Perfil</h3>
+                <p>Gestiona tu información personal y configuración de cuenta.</p>
+                <a href="{{ url_for('perfil') }}" class="btn-primary">
+                    <i class="fas fa-edit"></i> Ver Perfil
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+PassengerEnabled On
+PassengerPython /usr/bin/python3
+PassengerAppRoot /home/u123456789/domains/maxfinanzas.co/public_html/
+PassengerStartupFile passenger_wsgi.py
+PassengerAppType wsgi
+PassengerPythonPath /home/u123456789/domains/maxfinanzas.co/public_html/
+
+# Redirect all requests to passenger_wsgi.py
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ passenger_wsgi.py [QSA,L]

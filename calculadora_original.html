@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora TRM - Max Fin SAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+        .header { background: #2c3e50; color: white; padding: 1rem; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 600; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 5px; text-decoration: none; color: white; }
+        .btn-secondary { background: #95a5a6; }
+        .btn-primary { background: #3498db; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 1rem; }
+        .calculator-grid { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; }
+        .panel { background: white; border-radius: 10px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #2c3e50; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; }
+        .results { margin-top: 2rem; }
+        .result-card { background: #ecf0f1; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; }
+        .chart-container { height: 400px; margin-top: 2rem; }
+        .loading { display: none; text-align: center; padding: 2rem; }
+        .success { color: #27ae60; }
+        .danger { color: #e74c3c; }
+        .warning { color: #f39c12; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">Calculadora TRM - Max Fin SAS</div>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="calculator-grid">
+            <!-- Panel de Configuración -->
+            <div class="panel">
+                <h3><i class="fas fa-cog"></i> Configuración</h3>
+                <form id="calculadora-form">
+                    <div class="form-group">
+                        <label for="ventana_rsi">Período RSI:</label>
+                        <input type="number" id="ventana_rsi" name="ventana_rsi" value="14" min="2" max="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="limite_sobrecompra">Límite Sobrecompra:</label>
+                        <input type="number" id="limite_sobrecompra" name="limite_sobrecompra" value="70" min="50" max="90" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="limite_sobreventa">Límite Sobreventa:</label>
+                        <input type="number" id="limite_sobreventa" name="limite_sobreventa" value="30" min="10" max="50" step="0.1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ventana_corta">Media Móvil Corta:</label>
+                        <input type="number" id="ventana_corta" name="ventana_corta" value="10" min="2" max="50">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ventana_larga">Media Móvil Larga:</label>
+                        <input type="number" id="ventana_larga" name="ventana_larga" value="20" min="5" max="100">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem;">
+                        <i class="fas fa-play"></i> Ejecutar Análisis
+                    </button>
+                </form>
+            </div>
+
+            <!-- Panel de Resultados -->
+            <div class="panel">
+                <h3><i class="fas fa-chart-line"></i> Resultados del Análisis</h3>
+                
+                <div class="loading" id="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Analizando datos TRM...
+                </div>
+                
+                <div id="resultados" class="results" style="display: none;">
+                    <div class="result-card">
+                        <h4>Análisis Actual</h4>
+                        <p><strong>Precio TRM:</strong> <span id="precio-actual">-</span></p>
+                        <p><strong>RSI:</strong> <span id="rsi-actual">-</span></p>
+                        <p><strong>Señal:</strong> <span id="senal-actual">-</span></p>
+                        <p><strong>Tendencia:</strong> <span id="tendencia-actual">-</span></p>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="grafica-principal"></canvas>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="grafica-rsi"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let graficaPrincipal = null;
+        let graficaRSI = null;
+
+        document.getElementById('calculadora-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loading');
+            const resultados = document.getElementById('resultados');
+            
+            loading.style.display = 'block';
+            resultados.style.display = 'none';
+            
+            try {
+                const formData = new FormData(this);
+                const response = await fetch('/calcular', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('Error: ' + data.error);
+                    return;
+                }
+                
+                // Actualizar resultados
+                document.getElementById('precio-actual').textContent = data.precio_actual;
+                document.getElementById('rsi-actual').textContent = data.rsi_actual;
+                document.getElementById('senal-actual').textContent = data.senal;
+                document.getElementById('senal-actual').className = data.color_senal;
+                document.getElementById('tendencia-actual').textContent = data.tendencia;
+                
+                // Crear gráficas
+                crearGraficas(data.datos_graficas);
+                
+                loading.style.display = 'none';
+                resultados.style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al procesar la solicitud');
+                loading.style.display = 'none';
+            }
+        });
+
+        function crearGraficas(datos) {
+            // Destruir gráficas existentes
+            if (graficaPrincipal) graficaPrincipal.destroy();
+            if (graficaRSI) graficaRSI.destroy();
+            
+            // Gráfica Principal
+            const ctx1 = document.getElementById('grafica-principal').getContext('2d');
+            graficaPrincipal = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: datos.fechas,
+                    datasets: [
+                        {
+                            label: 'Precio TRM',
+                            data: datos.precios,
+                            borderColor: '#3498db',
+                            backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Media Móvil Corta',
+                            data: datos.mm_corta,
+                            borderColor: '#e74c3c',
+                            backgroundColor: 'transparent',
+                            tension: 0.1
+                        },
+                        {
+                            label: 'Media Móvil Larga',
+                            data: datos.mm_larga,
+                            borderColor: '#27ae60',
+                            backgroundColor: 'transparent',
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+            
+            // Gráfica RSI
+            const ctx2 = document.getElementById('grafica-rsi').getContext('2d');
+            graficaRSI = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: datos.fechas,
+                    datasets: [
+                        {
+                            label: 'RSI',
+                            data: datos.rsi,
+                            borderColor: '#9b59b6',
+                            backgroundColor: 'rgba(155, 89, 182, 0.1)',
+                            tension: 0.1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    if (value === 70) return '70 (Sobrecompra)';
+                                    if (value === 30) return '30 (Sobreventa)';
+                                    return value;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        annotation: {
+                            annotations: {
+                                line1: {
+                                    type: 'line',
+                                    yMin: 70,
+                                    yMax: 70,
+                                    borderColor: 'red',
+                                    borderWidth: 2,
+                                },
+                                line2: {
+                                    type: 'line',
+                                    yMin: 30,
+                                    yMax: 30,
+                                    borderColor: 'green',
+                                    borderWidth: 2,
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Max Fin SAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; }
+        .header { background: #2c3e50; color: white; padding: 1rem; }
+        .nav { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 600; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 5px; text-decoration: none; color: white; }
+        .btn-secondary { background: #95a5a6; }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 10px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .profile-info { display: grid; gap: 1rem; }
+        .info-item { padding: 1rem; background: #f8f9fa; border-radius: 5px; }
+        .info-item strong { color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">Mi Perfil - Max Fin SAS</div>
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Volver
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2><i class="fas fa-user"></i> Información del Perfil</h2>
+            <div class="profile-info">
+                <div class="info-item">
+                    <strong>Nombre de Usuario:</strong> {{ user.username }}
+                </div>
+                <div class="info-item">
+                    <strong>Nombre Completo:</strong> {{ user.nombre_completo }}
+                </div>
+                <div class="info-item">
+                    <strong>Email:</strong> {{ user.email }}
+                </div>
+                <div class="info-item">
+                    <strong>Empresa:</strong> {{ user.empresa or 'No especificada' }}
+                </div>
+                <div class="info-item">
+                    <strong>Fecha de Registro:</strong> {{ user.fecha_registro }}
+                </div>
+                <div class="info-item">
+                    <strong>Último Acceso:</strong> {{ user.ultimo_acceso or 'N/A' }}
+                </div>
+            </div>
+            
+            <div style="margin-top: 2rem;">
+                <a href="{{ url_for('editar_perfil') }}" class="btn btn-primary" style="background: #3498db; padding: 1rem 2rem; border-radius: 5px; text-decoration: none; color: white;">
+                    <i class="fas fa-edit"></i> Editar Perfil
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
